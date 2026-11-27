@@ -30,12 +30,16 @@
 	<string>https://dragongoclient.net/</string>
 	<key>DGSPrivacyPolicyURL</key>
 	<string>https://dragongoclient.net/#privacy</string>
+	<key>GCSupportsGameMode</key>
+	<false/>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>LSApplicationCategoryType</key>
 	<string></string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>LSSupportsGameMode</key>
+	<false/>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSExceptionDomains</key>
