@@ -418,7 +418,7 @@
                             <scrollView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" showsHorizontalScrollIndicator="NO" showsVerticalScrollIndicator="NO" minimumZoomScale="0.5" bouncesZoom="NO" translatesAutoresizingMaskIntoConstraints="NO" id="xni-U3-1MX">
                                 <rect key="frame" x="0.0" y="0.0" width="414" height="736"/>
                                 <subviews>
-                                    <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="ak4-mZ-JDu" customClass="GoBoardView">
+                                    <view contentMode="redraw" translatesAutoresizingMaskIntoConstraints="NO" id="ak4-mZ-JDu" customClass="GoBoardView">
                                         <rect key="frame" x="0.0" y="0.0" width="828" height="828"/>
                                         <color key="backgroundColor" red="0.85098039219999999" green="0.69803921570000005" blue="0.53725490200000003" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                                         <constraints>
@@ -589,12 +589,12 @@
                             <constraint firstItem="swk-Cc-UQi" firstAttribute="bottom" secondItem="oZc-4L-fo2" secondAttribute="bottom" id="3FD-7r-8ee"/>
                             <constraint firstItem="m1r-zE-PgI" firstAttribute="bottom" secondItem="lB3-mm-nsw" secondAttribute="bottom" id="xhc-UG-Zvo"/>
                             <constraint firstItem="xni-U3-1MX" firstAttribute="leading" secondItem="lB3-mm-nsw" secondAttribute="leading" id="D03-gs-bG3"/>
-                            <constraint firstItem="ak4-mZ-JDu" firstAttribute="width" secondItem="swk-Cc-UQi" secondAttribute="width" multiplier="2" id="LqH-B4-rfs"/>
+                            <constraint firstItem="ak4-mZ-JDu" firstAttribute="width" secondItem="xni-U3-1MX" secondAttribute="width" multiplier="2" priority="999" id="LqH-B4-rfs"/>
                             <constraint firstItem="xni-U3-1MX" firstAttribute="top" secondItem="swk-Cc-UQi" secondAttribute="top" id="M0R-vB-XPO"/>
                             <constraint firstItem="Ag3-gW-h4Q" firstAttribute="bottom" secondItem="lB3-mm-nsw" secondAttribute="top" id="V2M-kU-z4E"/>
                             <constraint firstItem="xni-U3-1MX" firstAttribute="bottom" secondItem="swk-Cc-UQi" secondAttribute="bottom" id="YMl-60-ezh"/>
                             <constraint firstItem="Ag3-gW-h4Q" firstAttribute="leading" secondItem="lB3-mm-nsw" secondAttribute="leading" id="dPq-4l-KRa"/>
-                            <constraint firstItem="xni-U3-1MX" firstAttribute="width" secondItem="swk-Cc-UQi" secondAttribute="width" id="ie4-Mt-AuH"/>
+                            <constraint firstItem="xni-U3-1MX" firstAttribute="trailing" secondItem="lB3-mm-nsw" secondAttribute="trailing" id="ie4-Mt-AuH"/>
                             <constraint firstItem="oZc-4L-fo2" firstAttribute="leading" secondItem="lB3-mm-nsw" secondAttribute="leading" id="uFI-8u-hkx"/>
                             <constraint firstItem="Ag3-gW-h4Q" firstAttribute="width" secondItem="swk-Cc-UQi" secondAttribute="width" id="uS2-p2-7Vn"/>
                         </constraints>
@@ -611,6 +611,8 @@
                         <outlet property="previousMoveButton" destination="eKh-D3-taq" id="JuP-vq-lT5"/>
                         <outlet property="resignButton" destination="Z3J-8K-Ubw" id="EuV-dz-d4e"/>
                         <outlet property="scrollView" destination="xni-U3-1MX" id="dHP-le-Gw6"/>
+                        <outlet property="scrollViewBottomConstraint" destination="YMl-60-ezh" id="scr-bt-iPd"/>
+                        <outlet property="scrollViewTopConstraint" destination="M0R-vB-XPO" id="scr-tp-iPd"/>
                         <outlet property="shareButton" destination="7PH-6e-vqx" id="iMP-un-EJI"/>
                         <outlet property="statusBar" destination="Ag3-gW-h4Q" id="gF2-g9-pkc"/>
                         <outlet property="statusLabel" destination="2nz-1y-2CZ" id="MdE-Ij-zkd"/>

@@ -20,6 +20,9 @@
 @property(nonatomic, strong) FuegoBoard *board;
 @property(nonatomic) BoardState boardState;
 
+@property (nonatomic, weak) IBOutlet NSLayoutConstraint *scrollViewTopConstraint;
+@property (nonatomic, weak) IBOutlet NSLayoutConstraint *scrollViewBottomConstraint;
+
 // Zooming state
 @property (nonatomic, assign) CGFloat currentZoomScale;
 @property (nonatomic, assign) CGFloat maximumZoomScale;
@@ -65,7 +68,11 @@ const NSTimeInterval kDefaultResignTimerLength = 1.0;
     UIStackView *controls = (UIStackView *)self.toolbar.superview;
     controls.layoutMarginsRelativeArrangement = YES;
     controls.layoutMargins = UIEdgeInsetsMake(0, 0, 8, 0);
-    
+
+    if (self.traitCollection.userInterfaceIdiom == UIUserInterfaceIdiomPad) {
+        // The compact toolbar can draw its buttons outside its intrinsic height.
+        [self.toolbar.heightAnchor constraintGreaterThanOrEqualToConstant:44.0].active = YES;
+    }
     
     // make the toolbar translucent
     [self.toolbar setBackgroundImage:[UIImage new]
@@ -74,12 +81,17 @@ const NSTimeInterval kDefaultResignTimerLength = 1.0;
     [self.toolbar setShadowImage:[UIImage new]
               forToolbarPosition:UIBarPositionAny];
     
-    // add a top border to our bottom view
-    CALayer *topBorder = [CALayer layer];
-    topBorder.frame = CGRectMake(0.0f, -1.0f, CGRectGetWidth(self.bottomBar.frame), 0.33f);
-    topBorder.backgroundColor = [UIColor colorWithWhite:0.65f
-                                                  alpha:1.0f].CGColor;
-    [self.bottomBar.layer addSublayer:topBorder];
+    UIView *divider = [[UIView alloc] init];
+    divider.translatesAutoresizingMaskIntoConstraints = NO;
+    divider.userInteractionEnabled = NO;
+    divider.backgroundColor = [UIColor colorWithWhite:0.65f alpha:1.0f];
+    [self.view insertSubview:divider aboveSubview:self.bottomBar];
+    [NSLayoutConstraint activateConstraints:@[
+        [divider.leadingAnchor constraintEqualToAnchor:self.bottomBar.leadingAnchor],
+        [divider.trailingAnchor constraintEqualToAnchor:self.bottomBar.trailingAnchor],
+        [divider.bottomAnchor constraintEqualToAnchor:self.bottomBar.topAnchor],
+        [divider.heightAnchor constraintEqualToConstant:0.33f],
+    ]];
     
     NSLog(@"creating board...");
     NSLog(@"BoardView: %@", self.boardView);
@@ -89,6 +101,18 @@ const NSTimeInterval kDefaultResignTimerLength = 1.0;
     FuegoBoard *theBoard = [[FuegoBoard alloc] initWithSGFString:[self.game sgfString]];
     self.boardView.board = theBoard;
     self.board = theBoard;
+
+    if (self.traitCollection.userInterfaceIdiom == UIUserInterfaceIdiomPad) {
+        // The status bar's bottom edge moves to the safe-area top when hidden.
+        [NSLayoutConstraint deactivateConstraints:@[self.scrollViewTopConstraint, self.scrollViewBottomConstraint]];
+        [NSLayoutConstraint activateConstraints:@[
+            [self.scrollView.topAnchor constraintEqualToAnchor:self.statusBar.bottomAnchor],
+            [self.scrollView.bottomAnchor constraintEqualToAnchor:self.bottomBar.topAnchor],
+            // At the overview scale (0.5), the square board must fit the viewport height.
+            [self.boardView.widthAnchor constraintLessThanOrEqualToAnchor:self.scrollView.frameLayoutGuide.heightAnchor multiplier:2.0],
+        ]];
+        self.scrollView.contentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentNever;
+    }
     
     self.boardState = kBoardStateZoomedOut;
     self.currentZoomScale = [self zoomInScale];
@@ -108,11 +132,13 @@ const NSTimeInterval kDefaultResignTimerLength = 1.0;
 
 - (void)viewDidLayoutSubviews {
     [super viewDidLayoutSubviews];
-    // Measure after Auto Layout; UIScrollView adds the safe-area inset itself.
-    UIEdgeInsets insets = self.scrollView.contentInset;
-    insets.bottom = MAX(0, CGRectGetHeight(self.bottomBar.bounds) - self.view.safeAreaInsets.bottom);
-    if (!UIEdgeInsetsEqualToEdgeInsets(insets, self.scrollView.contentInset)) {
-        self.scrollView.contentInset = insets;
+    // On iPhone the bottom bar overlays the scroll view, which adds the safe-area inset itself.
+    if (self.traitCollection.userInterfaceIdiom != UIUserInterfaceIdiomPad) {
+        UIEdgeInsets insets = self.scrollView.contentInset;
+        insets.bottom = MAX(0, CGRectGetHeight(self.bottomBar.bounds) - self.view.safeAreaInsets.bottom);
+        if (!UIEdgeInsetsEqualToEdgeInsets(insets, self.scrollView.contentInset)) {
+            self.scrollView.contentInset = insets;
+        }
     }
     [self updateBoardPositionAnimated:NO];
 }
@@ -321,6 +347,28 @@ const NSTimeInterval kDefaultResignTimerLength = 1.0;
 }
 
 - (void)updateBoardPositionAnimated:(BOOL)animated {
+    if (self.traitCollection.userInterfaceIdiom == UIUserInterfaceIdiomPad) {
+        // Insets keep the zoomed board centered when UIScrollView settles its offset.
+        CGSize boardSize = self.boardView.frame.size;
+        CGSize viewportSize = self.scrollView.bounds.size;
+        CGFloat horizontal = MAX(0, (viewportSize.width - boardSize.width) / 2.0);
+        CGFloat vertical = MAX(0, (viewportSize.height - boardSize.height) / 2.0);
+        UIEdgeInsets insets = UIEdgeInsetsMake(vertical, horizontal, vertical, horizontal);
+        if (!UIEdgeInsetsEqualToEdgeInsets(insets, self.scrollView.contentInset)) {
+            self.scrollView.contentInset = insets;
+        }
+
+        CGPoint offset = self.scrollView.contentOffset;
+        if (boardSize.width <= viewportSize.width) {
+            offset.x = -horizontal;
+        }
+        if (boardSize.height <= viewportSize.height) {
+            offset.y = -vertical;
+        }
+        [self.scrollView setContentOffset:offset animated:animated];
+        return;
+    }
+
     // Center the board view in the scroll view if it's smaller than the scroll view
     CGPoint contentOffset = self.scrollView.contentOffset;
     if (self.scrollView.contentSize.width < self.scrollView.bounds.size.width) {
@@ -355,6 +403,12 @@ const NSTimeInterval kDefaultResignTimerLength = 1.0;
 - (UIView *)viewForZoomingInScrollView:(UIScrollView *)scrollView
 {
     return self.boardView;
+}
+
+- (void)scrollViewDidZoom:(UIScrollView *)scrollView {
+    if (self.traitCollection.userInterfaceIdiom == UIUserInterfaceIdiomPad) {
+        [self updateBoardPositionAnimated:NO];
+    }
 }
 
 #pragma mark - Toolbar actions
