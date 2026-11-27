@@ -6,8 +6,9 @@ Read the [AI policy](AIPolicy.md) before contributing.
 
 You need Xcode 27, Ruby, and Python 3.
 
-The scripts default to `/Applications/Xcode.app`. If yours is installed elsewhere,
-set `DEVELOPER_DIR` before building or testing, for example:
+Bootstrap uses the full Xcode installation selected by `xcode-select`, with
+`/Applications/Xcode.app` as a fallback. To choose a specific installation or
+run the test scripts with Xcode installed elsewhere, set `DEVELOPER_DIR`:
 
 ```sh
 export DEVELOPER_DIR=/Applications/Xcode-27.2.0.app/Contents/Developer
