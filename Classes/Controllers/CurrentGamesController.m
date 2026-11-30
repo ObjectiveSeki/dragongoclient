@@ -27,6 +27,7 @@ static NSString * const DGSCurrentDeveloperMessageIdentifier = @"2026-revival";
 
 @property(nonatomic, copy) GameList *games;
 @property(nonatomic, copy) GameList *runningGames;
+@property(nonatomic) NSInteger displayedGameSegment;
 @property(nonatomic) BOOL loadingNewRunningGamesPage;
 @property(nonatomic, strong) UIButton *developerNoteButton;
 @property(nonatomic, strong) UIButton *developerAnnouncementButton;
@@ -59,6 +60,7 @@ typedef NS_ENUM(NSUInteger, GameSection) {
 
 - (void)viewDidLoad {
 	[super viewDidLoad];
+    self.displayedGameSegment = self.gameListTypeControl.selectedSegmentIndex;
     // The subtitle and 38-point stone need breathing room beyond a 44-point row.
     self.tableView.rowHeight = 64;
     self.refreshControl = [[UIRefreshControl alloc] init];
@@ -246,8 +248,9 @@ typedef NS_ENUM(NSUInteger, GameSection) {
 }
 
 - (IBAction)gameListTypeChanged:(id)sender {
+    self.displayedGameSegment = self.gameListTypeControl.selectedSegmentIndex;
     [self.tableView reloadData];
-    if ([self.games count] == 0 && [self selectedGameList] == self.games) {
+    if ([self.games count] == 0 && self.displayedGameSegment == kGameSectionMyMove) {
         [self showNoGamesView:YES];
     } else {
         [self showNoGamesView:NO];
@@ -426,7 +429,7 @@ typedef NS_ENUM(NSUInteger, GameSection) {
 #else
     [[UIApplication sharedApplication] setApplicationIconBadgeNumber:[self.games count]];
 #endif
-    if ([self.games count] == 0 && [self selectedGameList] == self.games) {
+    if ([self.games count] == 0 && self.displayedGameSegment == kGameSectionMyMove) {
         [self showNoGamesView:YES];
     } else {
         [self showNoGamesView:NO];
@@ -436,9 +439,9 @@ typedef NS_ENUM(NSUInteger, GameSection) {
 #pragma mark - Table view data source
 
 - (GameList *)selectedGameList {
-    if (self.gameListTypeControl.selectedSegmentIndex == kGameSectionMyMove) {
+    if (self.displayedGameSegment == kGameSectionMyMove) {
         return self.games;
-    } else if (self.gameListTypeControl.selectedSegmentIndex == kGameSectionRunningGames) {
+    } else if (self.displayedGameSegment == kGameSectionRunningGames) {
         return self.runningGames;
     }
     return nil;
@@ -446,7 +449,7 @@ typedef NS_ENUM(NSUInteger, GameSection) {
 
 - (NSInteger)numberOfSectionsInTableView:(UITableView *)tableView {
 #ifdef INVITES_ENABLED
-    if (self.gameListTypeControl.selectedSegmentIndex == kGameSectionMyMove) {
+    if (self.displayedGameSegment == kGameSectionMyMove) {
         return 2;
     } else {
         return 1;
@@ -456,12 +459,16 @@ typedef NS_ENUM(NSUInteger, GameSection) {
 #endif
 }
 
+- (BOOL)showsLoadingRow {
+    return self.displayedGameSegment == kGameSectionRunningGames && self.runningGames.hasMorePages;
+}
+
 - (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section {
     GameList *selectedGameList = [self selectedGameList];
 
     if (section == 0) {
         NSInteger count = [selectedGameList count];
-        if ([selectedGameList hasMorePages]) {
+        if ([self showsLoadingRow]) {
             count += 1; // for the activity indicator
         }
         return count;
@@ -482,7 +489,7 @@ typedef NS_ENUM(NSUInteger, GameSection) {
 
 - (Invite *)inviteForRowAtIndexPath:(NSIndexPath *)indexPath {
     GameList *selectedGameList = [self selectedGameList];
-    return [selectedGameList.invites objectAtIndex:indexPath.row];
+    return indexPath.row < selectedGameList.inviteCount ? selectedGameList.invites[indexPath.row] : nil;
 }
 
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForGame:(Game *)game {
@@ -516,29 +523,30 @@ typedef NS_ENUM(NSUInteger, GameSection) {
 }
 
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath {
-    UITableViewCell *cell;
-
     if (indexPath.section == kSectionGames) {
         Game *game = [self gameForRowAtIndexPath:indexPath];
         if (game) {
-            cell = [self tableView:tableView cellForGame:game];
-        } else if ([self selectedGameList] == self.runningGames) {
-            cell = [self loadingCellForTableView:tableView];
-            
-            if (self.runningGames && !self.loadingNewRunningGamesPage) {
+            return [self tableView:tableView cellForGame:game];
+        }
+        if ([self showsLoadingRow] && indexPath.row == self.runningGames.count) {
+            UITableViewCell *cell = [self loadingCellForTableView:tableView];
+            if (!self.loadingNewRunningGamesPage) {
                 self.loadingNewRunningGamesPage = YES;
                 [self getMoreRunningGames];
             }
-        } else {
-            NSAssert(false, @"Trying to show a loading cell for the main game list!");
-            return nil;
+            return cell;
         }
     } else {
-        //invites
         Invite *invite = [self inviteForRowAtIndexPath:indexPath];
-        cell = [self tableView:tableView cellForInvite:invite];
+        if (invite) {
+            return [self tableView:tableView cellForInvite:invite];
+        }
     }
-    
+
+    // A layout pass during refresh can still request a row from the previous list.
+    UITableViewCell *cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleDefault reuseIdentifier:nil];
+    cell.hidden = YES;
+    cell.userInteractionEnabled = NO;
     return cell;
 }
 
@@ -547,10 +555,13 @@ typedef NS_ENUM(NSUInteger, GameSection) {
 
 - (void)tableView:(UITableView *)theTableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath {
     UITableViewCell *cell = [theTableView cellForRowAtIndexPath:indexPath];
-    [self setEnabled:NO];
 
     if (indexPath.section == kSectionGames) {
         Game *game = [self gameForRowAtIndexPath:indexPath];
+        if (!game) {
+            return;
+        }
+        [self setEnabled:NO];
         UIActivityIndicatorView *activityView =
         [[UIActivityIndicatorView alloc] initWithActivityIndicatorStyle:UIActivityIndicatorViewStyleGray];
         [activityView startAnimating];
@@ -564,10 +575,13 @@ typedef NS_ENUM(NSUInteger, GameSection) {
             [cell setAccessoryView:nil];
             [self setEnabled:YES];
         }];
-    } else {
-        //invite
-        Invite *i = [self inviteForRowAtIndexPath:indexPath];
-        [[GenericGameServer sharedGameServer] getInviteDetails:i onSuccess:^(Invite *invite) {
+    } else if (indexPath.section == kSectionInvites) {
+        Invite *selectedInvite = [self inviteForRowAtIndexPath:indexPath];
+        if (!selectedInvite) {
+            return;
+        }
+        [self setEnabled:NO];
+        [[GenericGameServer sharedGameServer] getInviteDetails:selectedInvite onSuccess:^(Invite *invite) {
             [cell setAccessoryView:nil];
             [self setEnabled:YES];
             [self performSegueWithIdentifier:@"ShowInvite" sender:invite];
