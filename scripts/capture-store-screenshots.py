@@ -15,6 +15,7 @@ from urllib.request import urlopen
 
 RECORD_URL = "https://wiki.tasuki.org/games/go/famous/1846.sgf"
 OUTPUT = Path(__file__).resolve().parents[1] / ".build" / "store-screenshots"
+ARTWORK_ASSETS = Path(__file__).resolve().with_name("store-screenshot-assets")
 
 
 def simctl(*args, **kwargs):
@@ -69,6 +70,18 @@ def main():
     ]
 
     simctl("install", args.simulator, str(app))
+    if not args.ipad_13:
+        data = simctl("get_app_container", args.simulator, app_id, "data",
+                      text=True, capture_output=True).stdout.strip()
+        documents = Path(data) / "Documents"
+        assets = documents / ARTWORK_ASSETS.name
+        assets.mkdir(parents=True, exist_ok=True)
+        for name in ("BlackBowl.png", "WhiteBowl.png"):
+            shutil.copyfile(ARTWORK_ASSETS / name, assets / name)
+        artwork = documents / "Go Board Artwork.png"
+        if artwork.exists():
+            artwork.unlink()
+
     simctl("ui", args.simulator, "appearance", "dark")
     simctl("status_bar", args.simulator, "override", "--time", "9:41",
            "--dataNetwork", "wifi", "--wifiMode", "active", "--wifiBars", "3",
@@ -93,9 +106,6 @@ def main():
             path.replace(output / path.name)
 
         if not args.ipad_13:
-            data = simctl("get_app_container", args.simulator, app_id, "data",
-                          text=True, capture_output=True).stdout.strip()
-            artwork = Path(data) / "Documents" / "Go Board Artwork.png"
             if not artwork.is_file():
                 parser.exit(1, f"Saved screenshots to {output}, but the app did not export board artwork. "
                             "Rebuild DGS Debug from the current source and retry.\n")

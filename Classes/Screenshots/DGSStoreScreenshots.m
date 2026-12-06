@@ -43,9 +43,8 @@ GameList *DGSStoreScreenshotGames(DGSStoreScreenshotScene scene) {
     return [[GameList alloc] initWithGames:games invites:nil pathFormat:nil hasMorePages:NO offset:0];
 }
 
-static void DrawGoBowl(NSString *assetName, CGPoint center, CGFloat diameter, CGFloat visibleWidth, CGFloat splitY, BOOL lidFirst) {
-    CGImageRef source = [UIImage imageNamed:assetName].CGImage;
-    if (!source) return;
+static void DrawGoBowl(UIImage *image, CGPoint center, CGFloat diameter, CGFloat visibleWidth, CGFloat splitY, BOOL lidFirst) {
+    CGImageRef source = image.CGImage;
 
     // Each asset contains an upright bowl above its lid. Slice at the seam so
     // we can swap their positions without rotating the stones or the lighting.
@@ -73,6 +72,15 @@ static void ExportBoardArtwork(GoBoardView *boardView) {
     CGSize canvas = CGSizeMake(5244, 2950);
     CGRect bounds = boardView.bounds;
     if (CGRectIsEmpty(bounds)) return;
+    NSURL *documents = [[[NSFileManager defaultManager] URLsForDirectory:NSDocumentDirectory
+                                                               inDomains:NSUserDomainMask] firstObject];
+    NSURL *assets = [documents URLByAppendingPathComponent:@"store-screenshot-assets" isDirectory:YES];
+    UIImage *blackBowl = [UIImage imageWithContentsOfFile:[assets URLByAppendingPathComponent:@"BlackBowl.png"].path];
+    UIImage *whiteBowl = [UIImage imageWithContentsOfFile:[assets URLByAppendingPathComponent:@"WhiteBowl.png"].path];
+    if (!blackBowl.CGImage || !whiteBowl.CGImage) {
+        NSLog(@"Missing bowl artwork in %@. Run the screenshot capture script to install it.", assets.path);
+        return;
+    }
     CGFloat scale = MIN(canvas.width / CGRectGetWidth(bounds), canvas.height / CGRectGetHeight(bounds)) * 0.94;
     CGFloat sideMargin = (canvas.width - CGRectGetWidth(bounds) * scale) / 2;
     UIGraphicsImageRendererFormat *format = [UIGraphicsImageRendererFormat defaultFormat];
@@ -89,16 +97,14 @@ static void ExportBoardArtwork(GoBoardView *boardView) {
         CGFloat leftX = sideMargin - diameter / 2 - boardWidth * 0.02;
         CGFloat blackY = canvas.height * 0.37;
         // Widths and seam positions are in the source PNG's pixels, excluding transparent padding.
-        DrawGoBowl(@"StoreArtworkBlackBowl", CGPointMake(leftX, blackY), diameter, 660, 667, NO);
-        DrawGoBowl(@"StoreArtworkWhiteBowl", CGPointMake(canvas.width - leftX, canvas.height - blackY),
+        DrawGoBowl(blackBowl, CGPointMake(leftX, blackY), diameter, 660, 667, NO);
+        DrawGoBowl(whiteBowl, CGPointMake(canvas.width - leftX, canvas.height - blackY),
                    diameter, 634, 685, YES);
         CGContextTranslateCTM(context.CGContext, canvas.width / 2 - CGRectGetMidX(bounds) * scale,
                               canvas.height / 2 - CGRectGetMidY(bounds) * scale);
         CGContextScaleCTM(context.CGContext, scale, scale);
         [boardView.layer renderInContext:context.CGContext];
     }];
-    NSURL *documents = [[[NSFileManager defaultManager] URLsForDirectory:NSDocumentDirectory
-                                                               inDomains:NSUserDomainMask] firstObject];
     [UIImagePNGRepresentation(artwork) writeToURL:[documents URLByAppendingPathComponent:@"Go Board Artwork.png"] atomically:YES];
 }
 
