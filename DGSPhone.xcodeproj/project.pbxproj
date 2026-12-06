@@ -7,12 +7,12 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		BE7A00000000000000000013 /* DGSStoreScreenshots.m in Sources */ = {isa = PBXBuildFile; fileRef = BE7A00000000000000000012 /* DGSStoreScreenshots.m */; };
 		1D3623260D0F684500981E51 /* DGSPhoneAppDelegate.m in Sources */ = {isa = PBXBuildFile; fileRef = 1D3623250D0F684500981E51 /* DGSPhoneAppDelegate.m */; };
 		1D60589B0D05DD56006BFB54 /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 29B97316FDCFA39411CA2CEA /* main.m */; };
 		AF7F0D42C252D90B01228524 /* libPods-DGS.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 65D1FA5346BE30FA36D34F8A /* libPods-DGS.a */; };
 		BE7A00000000000000000001 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = BE7A00000000000000000002 /* PrivacyInfo.xcprivacy */; };
 		BE7A00000000000000000003 /* DGSSceneDelegate.m in Sources */ = {isa = PBXBuildFile; fileRef = BE7A00000000000000000005 /* DGSSceneDelegate.m */; };
+		BE7A00000000000000000013 /* DGSStoreScreenshots.m in Sources */ = {isa = PBXBuildFile; fileRef = BE7A00000000000000000012 /* DGSStoreScreenshots.m */; };
 		BEEA00000000000000000001 /* DeveloperNoteViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = BEEA00000000000000000002 /* DeveloperNoteViewController.m */; };
 		DA02D13D11D99BF000A9D887 /* NewGame.m in Sources */ = {isa = PBXBuildFile; fileRef = DA02D13C11D99BF000A9D887 /* NewGame.m */; };
 		DA02D15A11D99E4500A9D887 /* TextCell.m in Sources */ = {isa = PBXBuildFile; fileRef = DA02D15911D99E4500A9D887 /* TextCell.m */; };
@@ -75,8 +75,6 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		BE7A00000000000000000011 /* DGSStoreScreenshots.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = DGSStoreScreenshots.h; sourceTree = "<group>"; };
-		BE7A00000000000000000012 /* DGSStoreScreenshots.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = DGSStoreScreenshots.m; sourceTree = "<group>"; };
 		1D3623240D0F684500981E51 /* DGSPhoneAppDelegate.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = DGSPhoneAppDelegate.h; sourceTree = "<group>"; };
 		1D3623250D0F684500981E51 /* DGSPhoneAppDelegate.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = DGSPhoneAppDelegate.m; sourceTree = "<group>"; };
 		1D6058910D05DD3D006BFB54 /* DGS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DGS.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -90,6 +88,8 @@
 		BE7A00000000000000000002 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = SOURCE_ROOT; };
 		BE7A00000000000000000004 /* DGSSceneDelegate.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = DGSSceneDelegate.h; sourceTree = "<group>"; };
 		BE7A00000000000000000005 /* DGSSceneDelegate.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = DGSSceneDelegate.m; sourceTree = "<group>"; };
+		BE7A00000000000000000011 /* DGSStoreScreenshots.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = DGSStoreScreenshots.h; sourceTree = "<group>"; };
+		BE7A00000000000000000012 /* DGSStoreScreenshots.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = DGSStoreScreenshots.m; sourceTree = "<group>"; };
 		BEEA00000000000000000002 /* DeveloperNoteViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = DeveloperNoteViewController.m; sourceTree = "<group>"; };
 		BEEA00000000000000000003 /* DeveloperNoteViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = DeveloperNoteViewController.h; sourceTree = "<group>"; };
 		C390EA1E8011043F7FC3B2FF /* Pods-DGS.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-DGS.release.xcconfig"; path = "Pods/Target Support Files/Pods-DGS/Pods-DGS.release.xcconfig"; sourceTree = "<group>"; };
@@ -233,15 +233,6 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		BE7A00000000000000000010 /* Screenshots */ = {
-			isa = PBXGroup;
-			children = (
-				BE7A00000000000000000011 /* DGSStoreScreenshots.h */,
-				BE7A00000000000000000012 /* DGSStoreScreenshots.m */,
-			);
-			path = Screenshots;
-			sourceTree = "<group>";
-		};
 		080E96DDFE201D6D7F000001 /* Classes */ = {
 			isa = PBXGroup;
 			children = (
@@ -344,6 +335,15 @@
 				C390EA1E8011043F7FC3B2FF /* Pods-DGS.release.xcconfig */,
 			);
 			name = Pods;
+			sourceTree = "<group>";
+		};
+		BE7A00000000000000000010 /* Screenshots */ = {
+			isa = PBXGroup;
+			children = (
+				BE7A00000000000000000011 /* DGSStoreScreenshots.h */,
+				BE7A00000000000000000012 /* DGSStoreScreenshots.m */,
+			);
+			path = Screenshots;
 			sourceTree = "<group>";
 		};
 		DA02D14A11D99D3900A9D887 /* Table Cells */ = {
@@ -708,7 +708,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 145;
+				CURRENT_PROJECT_VERSION = 146;
 				DEVELOPMENT_TEAM = 3WR88837J5;
 				"FRAMEWORK_SEARCH_PATHS[sdk=iphoneos*]" = (
 					"$(SRCROOT)/.build/fuego/products/iphoneos",
@@ -760,7 +760,7 @@
 				CODE_SIGN_ENTITLEMENTS = "DGS-Production.entitlements";
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 145;
+				CURRENT_PROJECT_VERSION = 146;
 				DEVELOPMENT_TEAM = 3WR88837J5;
 				"FRAMEWORK_SEARCH_PATHS[sdk=iphoneos*]" = (
 					"$(SRCROOT)/.build/fuego/products/iphoneos",
@@ -925,7 +925,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 145;
+				CURRENT_PROJECT_VERSION = 146;
 				DEVELOPMENT_TEAM = 3WR88837J5;
 				"FRAMEWORK_SEARCH_PATHS[sdk=iphoneos*]" = (
 					"$(SRCROOT)/.build/fuego/products/iphoneos",
