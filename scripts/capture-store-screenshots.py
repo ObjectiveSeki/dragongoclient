@@ -89,14 +89,19 @@ def main():
             if args.ipad_13:
                 check_ipad_size(path)
 
+        for path in captures.iterdir():
+            path.replace(output / path.name)
+
         if not args.ipad_13:
             data = simctl("get_app_container", args.simulator, app_id, "data",
                           text=True, capture_output=True).stdout.strip()
-            shutil.copyfile(Path(data) / "Documents" / "Go Board Artwork.png",
-                            captures / "Go Board Artwork.png")
-
-        for path in captures.iterdir():
-            path.replace(output / path.name)
+            artwork = Path(data) / "Documents" / "Go Board Artwork.png"
+            if not artwork.is_file():
+                parser.exit(1, f"Saved screenshots to {output}, but the app did not export board artwork. "
+                            "Rebuild DGS Debug from the current source and retry.\n")
+            staged_artwork = captures / artwork.name
+            shutil.copyfile(artwork, staged_artwork)
+            staged_artwork.replace(output / artwork.name)
     print(output)
 
 
