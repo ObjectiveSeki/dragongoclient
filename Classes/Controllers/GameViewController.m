@@ -14,6 +14,7 @@
 #import "SpinnerView.h"
 #import "NSTimer+Blocks.h"
 #import "DGSPushServer.h"
+#import "../Screenshots/DGSStoreScreenshots.h"
 
 @interface GameViewController ()
 
@@ -129,6 +130,13 @@ const NSTimeInterval kDefaultResignTimerLength = 1.0;
     self.sgfShareQueue = [[NSOperationQueue alloc] init];
     self.sgfShareQueue.name = @"SGF saving queue";
 }
+
+#if DGS_STORE_SCREENSHOTS
+- (void)viewDidAppear:(BOOL)animated {
+    [super viewDidAppear:animated];
+    DGSStoreScreenshotGameDidAppear(self);
+}
+#endif
 
 - (void)viewDidLayoutSubviews {
     [super viewDidLayoutSubviews];

@@ -15,6 +15,7 @@
 #import "DGSPushServer.h"
 #import "Invite.h"
 #import "DeveloperNoteViewController.h"
+#import "../Screenshots/DGSStoreScreenshots.h"
 
 #define kSectionGames       0
 #define kSectionInvites     1
@@ -108,6 +109,13 @@ typedef NS_ENUM(NSUInteger, GameSection) {
 
 - (void)viewDidAppear:(BOOL)animated {
     [super viewDidAppear:animated];
+#if DGS_STORE_SCREENSHOTS
+    DGSStoreScreenshotScene scene = DGSStoreScreenshotSceneForLaunch();
+    if (scene != DGSStoreScreenshotSceneNone) {
+        [self showScreenshotScene:scene];
+        return;
+    }
+#endif
     NSLog(@"Showing current games view and refreshing games...");
 
 	[self refreshGames];
@@ -115,6 +123,27 @@ typedef NS_ENUM(NSUInteger, GameSection) {
 	[[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(refreshGames) name:UIApplicationDidBecomeActiveNotification object:nil];
     [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(clearGameList) name:PlayerDidLogoutNotification object:nil];
 }
+
+#if DGS_STORE_SCREENSHOTS
+- (void)showScreenshotScene:(DGSStoreScreenshotScene)scene {
+    if (self.games) return;
+
+    self.games = DGSStoreScreenshotGames(scene);
+    self.runningGames = self.games;
+    self.gameListTypeControl.selectedSegmentIndex = kGameSectionMyMove;
+    self.tableView.allowsSelection = NO;
+    self.refreshControl = nil;
+    self.logoutButton.action = nil;
+    self.addGameButton.action = nil;
+    self.developerNoteButton.hidden = YES;
+    self.tableView.tableFooterView = nil;
+    [self.tableView reloadData];
+
+    if (scene == DGSStoreScreenshotSceneBoard || scene == DGSStoreScreenshotSceneMessage) {
+        [self performSegueWithIdentifier:@"ShowGame" sender:self.games.games.firstObject];
+    }
+}
+#endif
 
 - (void)viewDidDisappear:(BOOL)animated {
     [super viewDidDisappear:animated];

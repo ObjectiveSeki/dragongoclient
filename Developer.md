@@ -39,6 +39,25 @@ These check registration callbacks and certificate handling locally. Test change
 behavior in the app too. Real push delivery needs a device, configured push service,
 and APNs credentials; simulator notifications do not verify delivery.
 
+## App Store screenshots
+
+Build **DGS Debug** for a dedicated simulator. Boot a 13-inch iPad Pro in
+portrait and pass its UUID and the built app to the capture script:
+
+```sh
+python3 scripts/capture-store-screenshots.py --ipad-13 SIMULATOR_UUID /path/to/DGS.app
+```
+
+The script switches the simulator to Dark Mode, sets the status bar to 9:41,
+and saves three JPEGs to `.build/store-screenshots/ipad-13`. For iPhone, run
+the same command without `--ipad-13` on a dedicated iPhone simulator. The
+iPhone run also exports the board artwork.
+
+`Classes/Screenshots/DGSStoreScreenshots.m` holds the offline sample games and
+scene behavior. It is compiled only for Debug simulator builds. The script
+chooses the scene and supplies the historical SGF position as launch
+environment variables. Launching normally uses the usual login and game list.
+
 ## Push backend
 
 Push notifications use a new, separately maintained backend whose source is

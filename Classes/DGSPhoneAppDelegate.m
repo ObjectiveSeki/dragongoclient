@@ -11,6 +11,7 @@
 #import "LoginViewController.h"
 #import "DGSPushServer.h"
 #import "Player.h"
+#import "Screenshots/DGSStoreScreenshots.h"
 
 NSString * const PlayerDidLoginNotification = @"PlayerDidLoginNotification";
 NSString * const PlayerDidLogoutNotification = @"PlayerDidLogoutNotification";
@@ -39,6 +40,12 @@ NSString * const kLastKnownMoveKey = @"LastKnownMove";
     [UISwitch appearance].onTintColor = [UIColor systemOrangeColor];
     [UNUserNotificationCenter currentNotificationCenter].delegate = self;
     self.receivedRemoteNotification = NO;
+#if DGS_STORE_SCREENSHOTS
+    if (DGSStoreScreenshotSceneForLaunch() != DGSStoreScreenshotSceneNone) {
+        DGSStoreScreenshotPrepareNotifications();
+        return YES;
+    }
+#endif
     
 	NSLog(@"Starting Application...");
     NSDictionary *notificationUserInfo = launchOptions[UIApplicationLaunchOptionsRemoteNotificationKey];
@@ -88,6 +95,9 @@ NSString * const kLastKnownMoveKey = @"LastKnownMove";
 }
 
 - (void)applicationWillEnterForeground:(UIApplication *)application {
+#if DGS_STORE_SCREENSHOTS
+    if (DGSStoreScreenshotSceneForLaunch() != DGSStoreScreenshotSceneNone) return;
+#endif
     /*
      Called as part of  transition from the background to the inactive state: here you can undo many of the changes made on entering the background.
      */
@@ -100,6 +110,9 @@ NSString * const kLastKnownMoveKey = @"LastKnownMove";
 }
 
 - (void)applicationDidBecomeActive:(UIApplication *)application {
+#if DGS_STORE_SCREENSHOTS
+    if (DGSStoreScreenshotSceneForLaunch() != DGSStoreScreenshotSceneNone) return;
+#endif
     /*
      Restart any tasks that were paused (or not yet started) while the application was inactive. If the application was previously in the background, optionally refresh the user interface.
      */
@@ -269,6 +282,9 @@ NSString * const kLastKnownMoveKey = @"LastKnownMove";
 }
 
 - (void)application:(UIApplication *)application handleRemoteNotification:(NSDictionary *)userInfo {
+#if DGS_STORE_SCREENSHOTS
+    if (DGSStoreScreenshotSceneForLaunch() != DGSStoreScreenshotSceneNone) return;
+#endif
     NSLog(@"Handling remote notification: %@", userInfo);
 
     if (application.applicationState == UIApplicationStateInactive) {
